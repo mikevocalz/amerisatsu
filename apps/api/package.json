@@ -1,0 +1,13 @@
+{
+  "name": "@amerisatsu/api",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@amerisatsu/data": "workspace:*"
+  },
+  "scripts": {
+    "dev": "PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-http://localhost:3000} bun --watch index.mjs",
+    "start": "bun index.mjs",
+    "test": "bun test"
+  }
+}

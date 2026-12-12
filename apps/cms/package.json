@@ -1,0 +1,26 @@
+{
+  "name": "@amerisatsu/cms",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@amerisatsu/payload": "workspace:*",
+    "@payloadcms/next": "4.0.0-beta.14",
+    "@payloadcms/ui": "4.0.0-beta.14",
+    "payload": "4.0.0-beta.14",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "graphql": "16.15.0",
+    "@payloadcms/richtext-lexical": "4.0.0-beta.14",
+    "tsx": "4.23.15"
+  },
+  "scripts": {
+    "dev": "next dev --webpack -p 3001",
+    "build": "next build --webpack",
+    "start": "next start -p 3001",
+    "check": "tsc --noEmit",
+    "seed": "node --import tsx seed.ts",
+    "verify": "node --import tsx verify.ts",
+    "importmap": "PAYLOAD_CONFIG_PATH=payload.config.ts payload generate:importmap"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@amerisatsu/auth",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react-native": "0.89.0",
+    "expo-secure-store": "59.0.0"
+  }
+}

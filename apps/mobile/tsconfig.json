@@ -1,0 +1,18 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": [
+    "index.ts",
+    "src/**/*.ts",
+    "../../packages/**/*.tsx",
+    "../../packages/**/*.ts"
+  ],
+  "exclude": [
+    "../../packages/payload"
+  ]
+}

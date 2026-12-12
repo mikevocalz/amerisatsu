@@ -1,0 +1,11 @@
+{
+  "name": "@amerisatsu/payload",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "payload": "4.0.0-beta.14",
+    "@payloadcms/db-sqlite": "4.0.0-beta.14",
+    "@payloadcms/richtext-lexical": "4.0.0-beta.14",
+    "graphql": "16.15.0"
+  }
+}

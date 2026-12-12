@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Amerisatsu",
+    "slug": "amerisatsu",
+    "scheme": "amerisatsu",
+    "version": "1.0.0",
+    "orientation": "default",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.amerisatsu.community"
+    },
+    "android": { "package": "com.amerisatsu.community" },
+    "plugins": ["expo-secure-store", "@reactvision/react-viro"],
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

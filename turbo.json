@@ -1,0 +1,42 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "env": ["NEXT_PUBLIC_PREVIEW", "API_ORIGIN"],
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
+    },
+    "check": {
+      "dependsOn": [
+        "^check"
+      ],
+      "cache": false
+    }
+  },
+  "globalPassThroughEnv": [
+    "PUBLIC_ORIGIN",
+    "HOST",
+    "PORT",
+    "AMERISATSU_DB",
+    "EXPO_NO_TELEMETRY",
+    "NEXT_TELEMETRY_DISABLED",
+    "PAYLOAD_SECRET",
+    "PAYLOAD_DB",
+    "CMS_ORIGIN",
+    "CMS_PUBLIC_ORIGIN"
+  ],
+  "globalEnv": [
+    "EXPO_PUBLIC_API_URL",
+    "API_ORIGIN"
+  ]
+}

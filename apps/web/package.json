@@ -1,0 +1,23 @@
+{
+  "name": "@amerisatsu/web",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@amerisatsu/app": "workspace:*",
+    "@gsap/react": "2.1.2",
+    "@types/node": "26.6.12",
+    "@types/react-dom": "19.3.0",
+    "gsap": "3.15.1",
+    "kinetrell": "github:mikevocalz/Kinetrell#189aab30399fe896875e342921df86da18685837",
+    "lenis": "1.3.30",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native-web": "0.21.4"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start"
+  }
+}

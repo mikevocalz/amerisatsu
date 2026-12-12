@@ -1,0 +1,154 @@
+[
+  {
+    "slug": "food-fight-pudgy-pig",
+    "title": "Why Pudgy Pig belongs at a food festival",
+    "dek": "Food Fight puts the Rangers in a room full of the one thing their opponent can’t resist.",
+    "format": "Episode review",
+    "publishedAt": "2026-12-12T02:34:29.326Z",
+    "authors": [
+      "Amerisatsu Editorial"
+    ],
+    "hero": null,
+    "categories": [
+      "Field notes"
+    ],
+    "tags": [],
+    "body": [
+      {
+        "type": "paragraph",
+        "format": "",
+        "version": 1,
+        "direction": "ltr",
+        "indent": 0,
+        "children": [
+          {
+            "type": "text",
+            "text": "A food festival gives Rita a target and gives the Rangers a clue. Pudgy Pig can swallow their weapons, but his appetite makes him predictable.",
+            "version": 1,
+            "format": 0,
+            "mode": "normal",
+            "detail": 0,
+            "style": ""
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "format": "",
+        "version": 1,
+        "direction": "ltr",
+        "indent": 0,
+        "children": [
+          {
+            "type": "text",
+            "text": "Watch how the team changes tactics once they spot the food he avoids. The solution comes from the same table that made the festival a tempting target.",
+            "version": 1,
+            "format": 0,
+            "mode": "normal",
+            "detail": 0,
+            "style": ""
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "id": 2,
+        "name": "Food Fight",
+        "kind": "entry",
+        "key": "s01e02",
+        "updatedAt": "2026-12-12T02:34:29.322Z",
+        "createdAt": "2026-12-12T02:34:29.322Z"
+      }
+    ],
+    "corrections": [],
+    "sources": [],
+    "related": [],
+    "extras": []
+  },
+  {
+    "slug": "where-to-start-with-mighty-morphin",
+    "title": "Which Mighty Morphin #1 should you read?",
+    "dek": "The title on the cover only tells half the story. Check the year and the series name before choosing an issue.",
+    "format": "Reading guide",
+    "publishedAt": "2026-12-12T02:34:29.295Z",
+    "authors": [
+      "Amerisatsu Editorial"
+    ],
+    "hero": null,
+    "categories": [
+      "Field notes"
+    ],
+    "tags": [],
+    "body": [
+      {
+        "type": "paragraph",
+        "format": "",
+        "version": 1,
+        "direction": "ltr",
+        "indent": 0,
+        "children": [
+          {
+            "type": "text",
+            "text": "Start with the 2016 Mighty Morphin Power Rangers run if you want to follow Tommy as he finds his place on the team. Issue zero comes before the first numbered issue.",
+            "version": 1,
+            "format": 0,
+            "mode": "normal",
+            "detail": 0,
+            "style": ""
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "format": "",
+        "version": 1,
+        "direction": "ltr",
+        "indent": 0,
+        "children": [
+          {
+            "type": "text",
+            "text": "In 2020 the story split across two books. Mighty Morphin follows the team on Earth. Power Rangers follows Jason, Zack and Trini as the Omega Rangers. Read the opening issues of both to see the split from each side.",
+            "version": 1,
+            "format": 0,
+            "mode": "normal",
+            "detail": 0,
+            "style": ""
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "format": "",
+        "version": 1,
+        "direction": "ltr",
+        "indent": 0,
+        "children": [
+          {
+            "type": "text",
+            "text": "When the original title returns at issue 100, the numbering jumps. You haven’t lost a stack of issues between 55 and 100. The parallel runs fill that stretch.",
+            "version": 1,
+            "format": 0,
+            "mode": "normal",
+            "detail": 0,
+            "style": ""
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "id": 1,
+        "name": "Mighty Morphin Power Rangers",
+        "kind": "series",
+        "key": "pr-mighty-morphin",
+        "updatedAt": "2026-12-12T02:34:29.291Z",
+        "createdAt": "2026-12-12T02:34:29.291Z"
+      }
+    ],
+    "corrections": [],
+    "sources": [],
+    "related": [],
+    "extras": []
+  }
+]
