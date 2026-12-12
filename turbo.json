@@ -6,6 +6,7 @@
       "persistent": true
     },
     "build": {
+      "env": ["NEXT_PUBLIC_PREVIEW", "API_ORIGIN"],
       "dependsOn": [
         "^build"
       ],

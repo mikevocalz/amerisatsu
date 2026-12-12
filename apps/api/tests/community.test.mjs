@@ -94,7 +94,7 @@ test('Separate ratings, two levels of comments and operator-reviewed credits', a
       (await call('v1/comics/go-go-power-rangers-2017-9')).hardcoverIds,
     ).toContain(grid.id)
     expect((await call('v1/comics?publisher=BOOM%21%20Studios')).count).toBe(
-      254,
+      261,
     )
     expect((await call('v1/toys')).count).toBe(175)
     expect((await call('v1/guide/s01e02')).groups.monsters[0].id).toBe(
@@ -111,5 +111,32 @@ test('Separate ratings, two levels of comments and operator-reviewed credits', a
   } finally {
     server.close()
     db.close()
+  }
+})
+
+test('preview exposes published articles and rejects all writes', async () => {
+  const prev = process.env.AMERISATSU_PREVIEW
+  const db = open(':memory:')
+  process.env.AMERISATSU_PREVIEW = '1'
+  const server = service(db).listen(0, '127.0.0.1')
+  try {
+    await once(server, 'listening')
+    const get = (path, method = 'GET') =>
+      fetch('http://127.0.0.1:' + server.address().port + '/api/' + path, {
+        method,
+      })
+    for (const method of ['POST', 'PUT', 'DELETE', 'PATCH'])
+      expect((await get('register', method)).status).toBe(405)
+    const feed = await (await get('v1/posts')).json()
+    expect(feed.count).toBeGreaterThan(0)
+    const story = await (await get('v1/posts/' + feed.results[0].slug)).json()
+    expect(story.body.length).toBeGreaterThan(0)
+    expect(JSON.stringify(feed)).not.toContain('editorNotes')
+    expect((await get('v1/posts/not-public')).status).toBe(404)
+  } finally {
+    server.close()
+    db.close()
+    if (prev === undefined) delete process.env.AMERISATSU_PREVIEW
+    else process.env.AMERISATSU_PREVIEW = prev
   }
 })

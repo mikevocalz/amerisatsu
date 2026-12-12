@@ -70,7 +70,7 @@ Keep operator access and review output private. Independently find the actor or 
 ## Catalog API
 
 - Follow /api/v1/franchises → /api/v1/series?franchiseId=power-rangers → /api/v1/seasons?seriesId=pr-mighty-morphin → /api/v1/episodes?seasonId=s01. Filter the guide with /api/v1/guide?series=pr-mighty-morphin&kind=monsters.
-- Browse /api/v1/runs, /api/v1/comics?publisher=BOOM%21%20Studios and /api/v1/hardcovers/9781684153435. The snapshot includes 269 issues across 24 runs, 717 covers and 17 BOOM! deluxe hardcovers. The 194 collection links represent 178 distinct issues. Additional material is listed separately. Coverage is partial.
+- Browse /api/v1/runs, /api/v1/comics?publisher=BOOM%21%20Studios and /api/v1/hardcovers/9781684153435. The snapshot includes 312 records across 38 runs and groups, 723 covers and 17 BOOM! deluxe hardcovers. The 237 collection links represent 220 distinct works. Additional material is listed separately. Archive issues without verified original covers use labeled collection art. Coverage is partial.
 - Read published articles at /api/v1/posts and /api/v1/posts/:slug.
 
 - GET /api/v1/topics, /actors, /credits and /toys under the same prefix return 25 records with a next URL. Append /ID to read one. The toys endpoint contains Lightning Collection releases with original product links, factual fields and external photo URLs. Four listings have index information only. Products with the same item number can have different packaging.
@@ -85,3 +85,9 @@ After importing topics, run bun tooling/series.mjs to rebuild the franchise hier
 The checked-in snapshot runs without a private archive login. Rebuild topics and credits with python apps/api/import_archive.py ranger-archive.zip and the guide with python tooling/reference.py ranger-archive.zip. To refresh cast data, run python tooling/actors.py ACTOR_JSON_DIRECTORY SAVED_DIRECTORY_PAGES with lxml installed. Review any identity matches and conflicting dates before committing. Birthday values use YYYY-MM-DD or MM-DD. Six disagreements are withheld. Links are historical directory leads and do not establish account ownership.
 
 Sources include [Morphin Legacy birthdays](https://morphinlegacy.com/legacy-database/ranger-birthdays/), [actor accounts](https://morphinlegacy.com/legacy-database/official-ranger-social-media-database/), [Ranger Central](https://www.rangercentral.com/), [GrnRngr](https://www.grnrngr.com/), [Lightning Collectors](https://lightningcollectors.com/) and the sources linked on each record. Episode metadata and poster references include [TVmaze](https://www.tvmaze.com/api) data under [CC BY-SA](https://creativecommons.org/licenses/by-sa/4.0/). Adapted TVmaze data retains that license. Artwork, product photos and trademarks belong to their respective owners. The starter code license does not cover third-party assets. Check reuse permissions and replace external images with authorized hosting before public distribution.
+
+## Read-only web preview
+
+Use Node 24 and Bun 1.4.5. Build with `NEXT_PUBLIC_PREVIEW=1 NEXT_TELEMETRY_DISABLED=1 bun run --cwd apps/web build` and start with `bash tooling/preview.sh`. Port 8787 is internal. The preview has an in-memory database, enforces read-only API access, and has no public staff setup route. It serves a snapshot of public Journal posts. Refresh that file with `bun tooling/export-preview.mjs` while the local CMS is running and review changes before committing.
+
+This mode is for browsing only. For a community launch follow the persistent setup above without preview flags. Verify artwork permissions and provision persistent backups and email first.

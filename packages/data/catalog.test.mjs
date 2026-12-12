@@ -79,3 +79,25 @@ test('Every primary and alternate cover, collected issue and ISBN resolves', () 
     ),
   ).toBe(true)
 })
+
+test('collections resolve independently of original cover availability', () => {
+  const books = catalog('hardcovers'),
+    issues = catalog('issues')
+  const index = catalog('artwork/index')
+  expect(new Set(issues.map((i) => i.id)).size).toBe(issues.length)
+  expect(books.filter((b) => !b.issueIds.length)).toEqual([])
+  expect(
+    issues.filter((i) => !index[i.covers[0] || i.promo || i.collectionArt]),
+  ).toEqual([])
+  expect(books.filter((b) => b.issueIds.includes('image-zeo-1'))).toHaveLength(
+    2,
+  )
+  expect(
+    books.find((b) => b.shortTitle === 'Lost Chronicles').issueIds,
+  ).toHaveLength(5)
+  expect(
+    issues.filter(
+      (i) => i.runId === 'godzilla-vs-the-mighty-morphin-power-rangers-ii',
+    ),
+  ).toHaveLength(5)
+})

@@ -74,11 +74,10 @@
       "go-go-power-rangers-2017-10",
       "go-go-power-rangers-2017-11",
       "go-go-power-rangers-2017-12",
-      "mighty-morphin-power-rangers-2016-shattered-grid-1"
+      "mighty-morphin-power-rangers-2016-shattered-grid-1",
+      "mmpr-fcbd-2018"
     ],
-    "additionalContents": [
-      "Free Comic Book Day special"
-    ],
+    "additionalContents": [],
     "contentsSource": "https://shop.boom-studios.com/products/mighty-morphin-power-rangers-shattered-grid-deluxe-edition-hc"
   },
   {
@@ -156,10 +155,10 @@
       "go-go-power-rangers-2017-29",
       "go-go-power-rangers-2017-30",
       "go-go-power-rangers-2017-31",
-      "go-go-power-rangers-2017-32"
+      "go-go-power-rangers-2017-32",
+      "power-rangers-ranger-slayer-1"
     ],
     "additionalContents": [
-      "Ranger Slayer #1",
       "Story covers from Mighty Morphin Power Rangers #40–50"
     ],
     "contentsSource": "https://www.comicbooktreasury.com/power-rangers-comics-reading-order-by-boom-studios/#deluxe-edition"
@@ -394,14 +393,14 @@
     "publisher": "BOOM! Studios",
     "shortTitle": "Lost Chronicles",
     "cover": "https://images.penguinrandomhouse.com/cover/9781608861972",
-    "issueIds": [],
-    "additionalContents": [
-      "Soul of the Dragon",
-      "Sins of the Future",
-      "The Psycho Path",
-      "Aftershock",
-      "Artist Tribute"
+    "issueIds": [
+      "power-rangers-original-books-9781684152544",
+      "power-rangers-original-books-9781613986080",
+      "power-rangers-original-books-9781684151264",
+      "power-rangers-original-books-9781684156191",
+      "power-rangers-original-books-9781684154586"
     ],
+    "additionalContents": [],
     "contentsSource": "https://www.comicbooktreasury.com/power-rangers-comics-reading-order-by-boom-studios/#deluxe-edition"
   },
   {
@@ -440,15 +439,36 @@
     "publisher": "BOOM! Studios",
     "shortTitle": "Archive · Book One",
     "cover": "https://images.penguinrandomhouse.com/cover/9781608862009",
-    "issueIds": [],
-    "additionalContents": [
-      "Hamilton Comics · Mighty Morphin Power Rangers volumes 1 and 2",
-      "Mighty Morphin Power Rangers Saga #1–3",
-      "Marvel · Mighty Morphin Power Rangers #1–7",
-      "Ninja Rangers #1–5",
-      "Image · Power Rangers Zeo #1"
+    "issueIds": [
+      "hamilton-mmpr-v1-1",
+      "hamilton-mmpr-v1-2",
+      "hamilton-mmpr-v1-3",
+      "hamilton-mmpr-v1-4",
+      "hamilton-mmpr-v1-5",
+      "hamilton-mmpr-v1-6",
+      "hamilton-mmpr-v2-1",
+      "hamilton-mmpr-v2-2",
+      "hamilton-mmpr-v2-3",
+      "hamilton-mmpr-v2-4",
+      "hamilton-saga-1",
+      "hamilton-saga-2",
+      "hamilton-saga-3",
+      "marvel-mmpr-1",
+      "marvel-mmpr-2",
+      "marvel-mmpr-3",
+      "marvel-mmpr-4",
+      "marvel-mmpr-5",
+      "marvel-mmpr-6",
+      "marvel-mmpr-7",
+      "marvel-ninja-1",
+      "marvel-ninja-2",
+      "marvel-ninja-3",
+      "marvel-ninja-4",
+      "marvel-ninja-5",
+      "image-zeo-1"
     ],
-    "contentsSource": "https://www.comicbooktreasury.com/power-rangers-comics-reading-order-by-boom-studios/#deluxe-edition"
+    "additionalContents": [],
+    "contentsSource": "https://www.penguinrandomhouse.com/books/806637/power-rangers-archive-book-one-deluxe-edition-by-fabien-nicieza/"
   },
   {
     "isbn": "9781608862016",
@@ -460,16 +480,22 @@
     "publisher": "BOOM! Studios",
     "shortTitle": "Archive · Book Two",
     "cover": "https://images.penguinrandomhouse.com/cover/9781608862016",
-    "issueIds": [],
+    "issueIds": [
+      "image-zeo-1",
+      "turbo-archive-1",
+      "turbo-archive-2",
+      "papercutz-super-samurai-1",
+      "papercutz-super-samurai-2",
+      "papercutz-megaforce-1",
+      "papercutz-megaforce-2",
+      "papercutz-mmpr-1",
+      "papercutz-mmpr-2",
+      "papercutz-fcbd-1"
+    ],
     "additionalContents": [
-      "Image · Power Rangers Zeo #1",
-      "Power Rangers Turbo #1–2",
-      "Super Samurai #1–2",
-      "Papercutz · Megaforce #1–2",
-      "Papercutz · Mighty Morphin Power Rangers #1–2",
-      "Papercutz · Free Comic Book Day 2014",
+      "Zeo #1 selection · With Friends Like These…",
       "Letters and activity pages"
     ],
-    "contentsSource": "https://www.comicbooktreasury.com/power-rangers-comics-reading-order-by-boom-studios/#deluxe-edition"
+    "contentsSource": "https://www.penguinrandomhouse.com/books/806635/power-rangers-archive-book-two-deluxe-edition-by-tom-bierbaum/"
   }
 ]

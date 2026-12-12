@@ -22,7 +22,7 @@ export default function Page() {
     <main
       style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}
     >
-      <App />
+      <App preview={process.env.NEXT_PUBLIC_PREVIEW === '1'} />
     </main>
   )
 }

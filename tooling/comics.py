@@ -5,7 +5,9 @@ from lxml import html
 from collections import Counter
 from urllib.parse import urljoin
 root=Path(sys.argv[1])
-records={}
+# Preserve independently researched works when refreshing the Roundup feed.
+records={i['id']:i for i in json.loads(Path('packages/data/issues.json').read_text())
+         if not i['source'].startswith('https://comicbookroundup.com/')}
 for p in sorted(root.glob('cb-*')):
  d=html.parse(str(p))
  title=d.xpath('//title/text()')[0].split(' Reviews')[0]

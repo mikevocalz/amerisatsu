@@ -224,6 +224,10 @@ type Page =
   | 'Book'
 const icons = [Clapperboard, BookOpen, Boxes, UsersRound, Newspaper]
 type Issue = {
+  format?: string
+  collectionArt?: string
+  promo?: string
+  isbn?: string
   id: string
   name: string
   runId: string
@@ -250,6 +254,9 @@ type Book = {
   pages?: string
   date?: string
 }
+const artwork = (i: Issue) => i.covers[0] || i.promo || i.collectionArt
+const artLabel = (i: Issue) =>
+  i.promo ? 'Publisher preview' : i.collectionArt ? 'Collection art' : ''
 const books: Book[] = require('@amerisatsu/data/hardcovers.json')
 const issues: Issue[] = require('@amerisatsu/data/issues.json')
 const series = topics
@@ -304,7 +311,7 @@ function browserStack(): Screen[] {
   return [{ page: 'Series' }]
 }
 
-function Shell() {
+function Shell({ preview }: { preview: boolean }) {
   const display = useDisplay()
   const { width, height } = useWindowDimensions(),
     caps = useDeviceCapabilities(),
@@ -517,6 +524,17 @@ function Shell() {
     </Pressable>
   )
   function account() {
+    if (preview)
+      return (
+        <View style={s.card}>
+          <Text style={s.h}>Read-only preview</Text>
+          <Text style={s.text}>
+            Explore the encyclopedia and Journal. Accounts, ratings, comments
+            and performer claims are disabled in this preview.
+          </Text>
+          <Button title="Browse series" on={() => go('Series')} />
+        </View>
+      )
     if (!me)
       return (
         <View style={s.card}>
@@ -780,7 +798,10 @@ function Shell() {
         {me ? (
           !reply && composer
         ) : (
-          <Button title="Sign in to join" on={profile} />
+          <Button
+            title={preview ? 'About this preview' : 'Sign in to join'}
+            on={profile}
+          />
         )}
         {posts
           .filter((p) => !p.parent)
@@ -1223,11 +1244,11 @@ function Shell() {
                 onPress={() => go('Issue', i.id)}
               >
                 <View style={{ width: 54 }}>
-                  <Photo url={i.covers[0]} />
+                  <Photo url={artwork(i)} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={s.text}>{i.name}</Text>
-                  <Text style={s.small}>{i.date}</Text>
+                  <Text style={s.small}>{i.date || i.publisher}</Text>
                 </View>
                 <ChevronRight color={c.muted} />
               </Pressable>
@@ -1461,10 +1482,10 @@ function Shell() {
                   onPress={() => go('Issue', i.id)}
                   style={{ width: cardWidth, gap: 7 }}
                 >
-                  <Photo key={i.id} url={i.covers[0]} />
+                  <Photo key={i.id} url={artwork(i)} />
                   <Text style={[s.text, { fontWeight: '700' }]}>{i.name}</Text>
                   <Text style={s.small}>
-                    {i.date}
+                    {[i.date, artLabel(i)].filter(Boolean).join(' · ')}
                     {i.covers.length > 1
                       ? ' · ' + i.covers.length + ' images'
                       : ''}
@@ -1489,7 +1510,7 @@ function Shell() {
     )
   }
   function issuePage(i: Issue) {
-    const cover = i.covers[selected] || i.covers[0]
+    const cover = i.covers[selected] || artwork(i)
     const siblings = issues
         .filter((x) => x.runId === i.runId)
         .sort((a, b) => a.date.localeCompare(b.date)),
@@ -1507,6 +1528,7 @@ function Shell() {
             <Pressable onPress={() => cover && Linking.openURL(cover)}>
               <Photo key={cover} url={cover} />
             </Pressable>
+            {!!artLabel(i) && <Text style={s.small}>{artLabel(i)}</Text>}
             {i.covers.length > 1 && (
               <ScrollView
                 horizontal
@@ -1534,6 +1556,8 @@ function Shell() {
             <Text style={s.title}>{i.name}</Text>
             <Text style={s.text}>{i.run}</Text>
             {Object.entries({
+              Format: i.format,
+              ISBN: i.isbn,
               'On sale': i.date,
               'Cover price': i.price,
               'Written by': i.writers.join(', '),
@@ -1554,7 +1578,7 @@ function Shell() {
                 go('Comics')
               }}
             />
-            {link('Issue record · Comic Book Roundup', i.source)}
+            {link('Source · ' + i.source.split('/')[2], i.source)}
             {i.publisherSources.map((u, n) => (
               <View key={u}>
                 {link('BOOM! Studios · Cover gallery ' + (n + 1), u)}
@@ -1637,7 +1661,10 @@ function Shell() {
                 />
               </>
             ) : (
-              <Button title="Sign in first" on={profile} />
+              <Button
+                title={preview ? 'About this preview' : 'Sign in first'}
+                on={profile}
+              />
             )}
           </View>
         )
@@ -2029,7 +2056,13 @@ function Shell() {
                   </Pressable>
                 </View>
                 <Button
-                  title={me ? '@' + me.handle : 'Sign in or register'}
+                  title={
+                    preview
+                      ? 'Read-only preview'
+                      : me
+                        ? '@' + me.handle
+                        : 'Sign in or register'
+                  }
                   on={profile}
                 />
                 {tabs.map((t) => (
@@ -2049,10 +2082,12 @@ function Shell() {
     </ForkSpatialLayout>
   )
 }
-export function App() {
+export function App({
+  preview = false,
+}: { preview?: boolean; exp?: unknown } = {}) {
   return (
     <SafeAreaProvider>
-      <Shell />
+      <Shell preview={preview} />
     </SafeAreaProvider>
   )
 }

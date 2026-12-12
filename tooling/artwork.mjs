@@ -9,7 +9,7 @@ fs.mkdirSync(target, { recursive: true })
 const cache = new Map()
 const rows = JSON.parse(fs.readFileSync('packages/data/issues.json'))
 for (const row of rows)
-  row.covers.forEach((url, i) =>
+  (row.promo ? [row.promo] : row.covers).forEach((url, i) =>
     cache.set(
       url,
       path.join(

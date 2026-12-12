@@ -133,6 +133,8 @@ export function service(db = open()) {
       const path = url.pathname
       const method = req.method
       res.setHeader('X-Content-Type-Options', 'nosniff')
+      if (process.env.AMERISATSU_PREVIEW === '1' && method !== 'GET')
+        return respond({ error: 'This preview is read-only.' }, 405)
       if (!path.startsWith('/api/')) {
         requireThat(method === 'GET', 'Unsupported method', 405)
         const root = new URL('../mobile/dist', import.meta.url).pathname

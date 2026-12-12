@@ -64,6 +64,19 @@ export async function blog(slug, page) {
     Number.isInteger(page) && page > 0 && page <= 10000,
     'Invalid page',
   )
+  if (process.env.AMERISATSU_PREVIEW === '1') {
+    const posts = catalog('preview-posts')
+    if (slug) {
+      const story = posts.find((p) => p.slug === slug)
+      requireThat(story, 'Story unavailable.', 404)
+      return story
+    }
+    return {
+      count: posts.length,
+      results: posts.slice((page - 1) * 12, page * 12),
+      next: posts.length > page * 12 ? page + 1 : null,
+    }
+  }
   const origin = process.env.CMS_ORIGIN || 'http://127.0.0.1:3001'
   const target = new URL('/api/posts', origin)
   target.search = new URLSearchParams({

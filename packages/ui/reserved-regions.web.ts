@@ -61,7 +61,7 @@ function postureOf(): DevicePostureLike | undefined {
  * Side-by-side segments give a vertical hinge (book posture when folded),
  * stacked segments a horizontal one (tabletop).
  */
-function snapshot(): readonly ReservedRegion[] {
+function measure(): readonly ReservedRegion[] {
   const viewport = viewportOf();
   const segments = viewport?.segments;
   if (!viewport || !segments || segments.length < 2) return NONE;
@@ -74,7 +74,7 @@ function snapshot(): readonly ReservedRegion[] {
     if (a.bottom <= b.top || b.bottom <= a.top) {
       // Stacked segments: a horizontal hinge across the window's width.
       const top = Math.min(a.bottom, b.bottom);
-      const bottom = Math.max(a.bottom, b.bottom) === a.bottom ? b.top : a.top;
+      const bottom = Math.max(a.top, b.top);
       regions.push({
         kind: 'division',
         x: Math.min(a.left, b.left),
@@ -92,7 +92,7 @@ function snapshot(): readonly ReservedRegion[] {
     } else {
       // Side-by-side segments: a vertical hinge across the window's height.
       const left = Math.min(a.right, b.right);
-      const right = Math.max(a.right, b.right) === a.right ? b.left : a.left;
+      const right = Math.max(a.left, b.left);
       regions.push({
         kind: 'division',
         x: left,
@@ -108,6 +108,21 @@ function snapshot(): readonly ReservedRegion[] {
     }
   }
   return regions;
+}
+
+// React compares snapshots by identity. Some browsers return new DOMRects
+// even when posture and hinge bounds have not changed.
+let cached: readonly ReservedRegion[] = NONE;
+export function snapshot(): readonly ReservedRegion[] {
+  const next = measure();
+  if (cached.length === next.length && next.every((r, index) => {
+    const previous = cached[index]!;
+    return r.x === previous.x && r.y === previous.y &&
+      r.width === previous.width && r.height === previous.height &&
+      r.orientation === previous.orientation && r.state === previous.state;
+  })) return cached;
+  cached = next;
+  return cached;
 }
 
 function subscribe(onChange: () => void): () => void {
