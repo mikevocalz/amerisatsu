@@ -6,11 +6,19 @@
       "persistent": true
     },
     "build": {
-      "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        ".next/**",
+        "!.next/cache/**",
+        "dist/**"
+      ]
     },
     "check": {
-      "dependsOn": ["^check"],
+      "dependsOn": [
+        "^check"
+      ],
       "cache": false
     }
   },
@@ -20,7 +28,14 @@
     "PORT",
     "AMERISATSU_DB",
     "EXPO_NO_TELEMETRY",
-    "NEXT_TELEMETRY_DISABLED"
+    "NEXT_TELEMETRY_DISABLED",
+    "PAYLOAD_SECRET",
+    "PAYLOAD_DB",
+    "CMS_ORIGIN",
+    "CMS_PUBLIC_ORIGIN"
   ],
-  "globalEnv": ["EXPO_PUBLIC_API_URL", "API_ORIGIN"]
+  "globalEnv": [
+    "EXPO_PUBLIC_API_URL",
+    "API_ORIGIN"
+  ]
 }

@@ -78,6 +78,24 @@ test('Separate ratings, two levels of comments and operator-reviewed credits', a
     expect((await member()).verified).toHaveLength(0)
     await call('logout', a.token, {})
     expect(await call('me', a.token)).toBeNull()
+    const pr = await call('v1/series?franchiseId=power-rangers')
+    expect(pr.count).toBe(26)
+    expect(pr.next).toContain('franchiseId=power-rangers')
+    expect((await call('v1/seasons?seriesId=pr-mighty-morphin')).count).toBe(3)
+    expect((await call('v1/episodes?seasonId=s01')).count).toBe(60)
+    expect(
+      (await call('v1/guide?series=pr-mighty-morphin&kind=monsters')).some(
+        (x) => x.id === 'monsters-pudgy-pig',
+      ),
+    ).toBe(true)
+    const grid = await call('v1/hardcovers/9781684153435')
+    expect(grid.issueIds).toContain('go-go-power-rangers-2017-9')
+    expect(
+      (await call('v1/comics/go-go-power-rangers-2017-9')).hardcoverIds,
+    ).toContain(grid.id)
+    expect((await call('v1/comics?publisher=BOOM%21%20Studios')).count).toBe(
+      254,
+    )
     expect((await call('v1/toys')).count).toBe(175)
     expect((await call('v1/guide/s01e02')).groups.monsters[0].id).toBe(
       'monsters-pudgy-pig',

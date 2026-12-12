@@ -13,6 +13,8 @@
     "@amerisatsu/theme": "workspace:*",
     "@amerisatsu/auth": "workspace:*",
     "@amerisatsu/spatial": "workspace:*",
-    "@amerisatsu/data": "workspace:*"
+    "@amerisatsu/data": "workspace:*",
+    "expo-font": "59.0.0",
+    "@expo-google-fonts/barlow-condensed": "0.4.1"
   }
 }

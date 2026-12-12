@@ -41,3 +41,41 @@ test('Browse every episode and cross-reference from the app', () => {
     ),
   ).toBe(true)
 })
+test('Every primary and alternate cover, collected issue and ISBN resolves', () => {
+  const artworks = JSON.parse(
+    readFileSync(new URL('artwork/index.json', import.meta.url)),
+  )
+  const comics = catalog('issues'),
+    volumes = catalog('hardcovers')
+  const images = [
+    ...comics.flatMap((i) => i.covers),
+    ...volumes.map((b) => b.cover),
+  ]
+  expect(images.filter((u) => !artworks[u])).toEqual([])
+  const blocks = new Map()
+  for (const [block, start, length] of Object.values(artworks)) {
+    if (!blocks.has(block))
+      blocks.set(
+        block,
+        readFileSync(new URL('artwork/' + block + '.bin', import.meta.url)),
+      )
+    const webp = blocks.get(block).subarray(start, start + length)
+    if (webp.length !== length || webp.toString('ascii', 8, 12) !== 'WEBP')
+      throw Error('Artwork index error')
+  }
+  expect(
+    volumes
+      .flatMap((b) => b.issueIds)
+      .every((id) => comics.some((c) => c.id === id)),
+  ).toBe(true)
+  expect(
+    volumes.every(
+      (b) =>
+        b.isbn
+          .split('')
+          .reduce((n, d, i) => n + Number(d) * (i % 2 ? 3 : 1), 0) %
+          10 ===
+        0,
+    ),
+  ).toBe(true)
+})

@@ -11,5 +11,8 @@
     "src/**/*.ts",
     "../../packages/**/*.tsx",
     "../../packages/**/*.ts"
+  ],
+  "exclude": [
+    "../../packages/payload"
   ]
 }

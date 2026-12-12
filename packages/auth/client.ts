@@ -1,6 +1,6 @@
 import { Platform } from 'react-native'
 export const native = Platform.OS !== 'web'
-const base = native
+export const base = native
   ? process.env.EXPO_PUBLIC_API_URL ||
     'http://' + (Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1') + ':8787'
   : ''

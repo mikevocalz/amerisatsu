@@ -4,6 +4,13 @@ export type Topic = {
   cover?: string
   description: string
   year: string
+  kind: 'series' | 'season' | 'franchise'
+  era?: string
+  franchiseId?: string
+  seriesId?: string
+  seasonIds: string[]
+  episodeCount: number
+  seasonNumber?: number
   parent: string | null
   source: string
   episodes: [number, string, string, string, string][]
@@ -51,7 +58,9 @@ export const topics: Topic[] = require('@amerisatsu/data/topics.json')
 export const roles: Role[] = require('@amerisatsu/data/roles.json')
 export const toys: Toy[] = require('@amerisatsu/data/lightning.json')
 export const label = (t: Topic) =>
-  t.parent === 'power-rangers' ? t.id.toUpperCase() + ' · ' + t.name : t.name
+  t.kind === 'season' && t.franchiseId
+    ? t.id.toUpperCase() + ' · ' + t.name
+    : t.name
 export type Actor = {
   name: string
   id: string

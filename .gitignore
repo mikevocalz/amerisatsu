@@ -8,3 +8,6 @@ dist/
 *.tsbuildinfo
 apps/mobile/ios/
 apps/mobile/android/
+apps/cms/uploads/
+apps/cms/payload-types.ts
+apps/cms/next-env.d.ts

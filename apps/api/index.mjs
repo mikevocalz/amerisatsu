@@ -1,3 +1,15 @@
+import { serveArtwork } from './artwork.mjs'
+import {
+  franchises,
+  series,
+  seasons,
+  episodes,
+  comics,
+  hardcovers,
+  runs,
+  belongsTo,
+  blog,
+} from './library.mjs'
 import { gunzipSync } from 'node:zlib'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -24,6 +36,13 @@ const guide = JSON.parse(
   ),
 )
 const collections = {
+  franchises,
+  series,
+  seasons,
+  episodes,
+  comics,
+  hardcovers,
+  runs,
   actors: catalog('actors'),
   topics: [...topics.values()],
   credits: [...roles.values()],
@@ -148,13 +167,21 @@ export function service(db = open()) {
         )
       }
       if (method === 'GET') {
+        if (path === '/api/v1/artwork')
+          return serveArtwork(res, url.searchParams.get('url'))
+        const journal = path.match(/^\/api\/v1\/posts(?:\/([a-z0-9-]+))?$/)
+        if (journal)
+          return respond(
+            await blog(journal[1], Number(url.searchParams.get('page') || 1)),
+          )
         if (path === '/api/v1/guide') {
-          const season = url.searchParams.get('season')
+          const season =
+            url.searchParams.get('season') || url.searchParams.get('series')
           const kind = url.searchParams.get('kind')
           const query = (url.searchParams.get('q') || '').toLowerCase()
           const list = guide.filter(
             (x) =>
-              (!season || x.seasons.includes(season)) &&
+              (!season || belongsTo(x, season)) &&
               (!kind || x.kind === kind) &&
               x.name.toLowerCase().includes(query),
           )
@@ -168,10 +195,29 @@ export function service(db = open()) {
           return respond(item)
         }
         const match = path.match(
-          /^\/api\/v1\/(topics|credits|toys|actors)(?:\/([^/]+))?$/,
+          /^\/api\/v1\/(topics|credits|toys|actors|franchises|series|seasons|episodes|comics|hardcovers|runs)(?:\/([^/]+))?$/,
         )
         if (match) {
-          const rows = collections[match[1]]
+          const rows = collections[match[1]].filter(
+            (item) =>
+              [
+                'seriesId',
+                'franchiseId',
+                'seasonId',
+                'era',
+                'publisher',
+                'runId',
+              ].every(
+                (key) =>
+                  !url.searchParams.has(key) ||
+                  item[key] === url.searchParams.get(key),
+              ) &&
+              (!url.searchParams.has('q') ||
+                [item.name, item.person, item.role, item.run, item.number]
+                  .join(' ')
+                  .toLowerCase()
+                  .includes(url.searchParams.get('q').toLowerCase())),
+          )
           if (match[2]) {
             const record = rows.find((row) => row.id === match[2])
             requireThat(record, 'No such record.', 404)
@@ -187,7 +233,12 @@ export function service(db = open()) {
             results: rows.slice(offset, offset + 25),
             next:
               offset + 25 < rows.length
-                ? path + '?offset=' + (offset + 25)
+                ? path +
+                  '?' +
+                  new URLSearchParams({
+                    ...Object.fromEntries(url.searchParams),
+                    offset: String(offset + 25),
+                  })
                 : null,
           })
         }

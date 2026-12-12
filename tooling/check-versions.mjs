@@ -10,7 +10,7 @@ for (const p of [
     ...m.dependencies,
     ...m.devDependencies,
   })) {
-    if (v.startsWith('workspace:')) continue
+    if (v.startsWith('github:') || v.startsWith('workspace:')) continue
     if (versions.has(k) && versions.get(k) !== v)
       throw Error('Version mismatch for ' + k)
     versions.set(k, v)
@@ -21,10 +21,13 @@ for (const [name, v] of versions) {
     'expo',
     '@expo/metro-runtime',
     'expo-device',
+    'expo-font',
     'expo-secure-store',
   ].includes(name)
     ? 'next'
-    : 'latest'
+    : name === 'payload' || name.startsWith('@payloadcms/')
+      ? 'beta'
+      : 'latest'
   const result = await Bun.$`npm view ${name} dist-tags.${tag}`.quiet()
   const target = result.text().trim()
   console.log(name, v, tag, target)

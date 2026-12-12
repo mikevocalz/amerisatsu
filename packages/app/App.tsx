@@ -15,9 +15,14 @@ import {
   KeyboardAvoidingView,
   BackHandler,
 } from 'react-native'
+import { useDisplay } from './display'
+import { Spotlight } from './Spotlight'
+import { Journal } from './Journal'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import {
   Zap,
+  BookOpen,
+  Newspaper,
   Menu,
   Star,
   UserRound,
@@ -40,7 +45,7 @@ import {
   getSpatialForkCapabilities,
 } from '@amerisatsu/spatial/ForkSpatialLayout'
 import { colors as c } from '@amerisatsu/theme'
-import { api, native, session } from '@amerisatsu/auth/client'
+import { base, api, native, session } from '@amerisatsu/auth/client'
 import { tablet } from './device'
 import {
   actors,
@@ -158,7 +163,18 @@ function Avatar({ user }: { user?: Member | null }) {
   )
 }
 function Photo({ url, toy = false }: { url?: string; toy?: boolean }) {
-  const [failed, fail] = useState(false)
+  const [failed, fail] = useState(0)
+  useEffect(() => fail(0), [url])
+  const cached =
+    url &&
+    !posters[url] &&
+    /^(https:\/\/)(images\.penguinrandomhouse\.com|images\.comicbookroundup\.com|www\.boom-studios\.com|static\.tvmaze\.com)\//.test(
+      url,
+    )
+  const uri =
+    cached && failed === 0
+      ? base + '/api/v1/artwork?url=' + encodeURIComponent(url!)
+      : url
   return (
     <View
       style={[
@@ -172,12 +188,19 @@ function Photo({ url, toy = false }: { url?: string; toy?: boolean }) {
         },
       ]}
     >
-      {url && !failed ? (
+      {url && failed < 2 ? (
         <Image
           style={{ width: '100%', height: '100%' }}
-          source={{ uri: posters[url] || url }}
-          resizeMode={toy ? 'contain' : 'cover'}
-          onError={() => fail(true)}
+          source={{ uri: posters[url] || uri }}
+          resizeMode={
+            toy ||
+            url.includes('penguinrandomhouse') ||
+            url.includes('comicbookroundup') ||
+            url.includes('boom-studios')
+              ? 'contain'
+              : 'cover'
+          }
+          onError={() => fail(cached && failed === 0 ? 1 : 2)}
         />
       ) : (
         <Zap size={32} color={toy ? c.line : c.accent} />
@@ -185,7 +208,7 @@ function Photo({ url, toy = false }: { url?: string; toy?: boolean }) {
     </View>
   )
 }
-const tabs = ['Series', 'Toys', 'Cast'] as const
+const tabs = ['Series', 'Comics', 'Toys', 'Cast', 'Journal'] as const
 type Page =
   | (typeof tabs)[number]
   | 'Topic'
@@ -196,12 +219,93 @@ type Page =
   | 'Actor'
   | 'Guide'
   | 'Entry'
-const icons = [Clapperboard, Boxes, UsersRound]
-const series = topics.filter((t) => !t.parent)
+  | 'Issue'
+  | 'Story'
+  | 'Book'
+const icons = [Clapperboard, BookOpen, Boxes, UsersRound, Newspaper]
+type Issue = {
+  id: string
+  name: string
+  runId: string
+  run: string
+  publisher: string
+  source: string
+  date: string
+  price: string
+  covers: string[]
+  publisherSources: string[]
+  artists: string[]
+  writers: string[]
+}
+type Book = {
+  id: string
+  isbn: string
+  name: string
+  shortTitle: string
+  issueIds: string[]
+  additionalContents: string[]
+  source: string
+  contentsSource: string
+  cover: string
+  pages?: string
+  date?: string
+}
+const books: Book[] = require('@amerisatsu/data/hardcovers.json')
+const issues: Issue[] = require('@amerisatsu/data/issues.json')
+const series = topics
+  .filter((t) => t.kind === 'series')
+  .sort((a, b) => String(a.year).localeCompare(String(b.year)))
 const byId = (id: string) => topics.find((t) => t.id === id)!
 const credit = (r: Role) =>
   r.person + ' · ' + r.role + ' · ' + byId(r.series).name
+type Screen = { page: Page; id?: string }
+const paths: Partial<Record<Page, string>> = {
+  Series: '/',
+  Comics: '/comics',
+  Journal: '/blog',
+  Story: '/blog/',
+  Issue: '/comics/issues/',
+  Book: '/comics/hardcovers/',
+  Topic: '/series/',
+  Toys: '/toys',
+  Cast: '/cast',
+  Actor: '/cast/',
+  Product: '/toys/',
+  Entry: '/guide/',
+}
+function browserStack(): Screen[] {
+  if (native || typeof window === 'undefined') return [{ page: 'Series' }]
+  const path = window.location.pathname
+  const valid: Partial<Record<Page, (key: string) => boolean>> = {
+    Topic: (key) => !!byId(key),
+    Issue: (key) => issues.some((x) => x.id === key),
+    Book: (key) => books.some((x) => x.id === key),
+    Product: (key) => toys.some((x) => x.id === key),
+    Actor: (key) => actors.some((x) => x.id === key),
+    Story: (key) => /^[a-z0-9-]+$/.test(key),
+    Entry: (key) => /^[a-z0-9-]+$/.test(key),
+  }
+  for (const [page, prefix] of Object.entries(paths) as [Page, string][]) {
+    if (path === prefix && !valid[page]) return [{ page }]
+    if (path.startsWith(prefix) && valid[page]?.(path.slice(prefix.length))) {
+      const root: Page =
+        page === 'Issue' || page === 'Book'
+          ? 'Comics'
+          : page === 'Story'
+            ? 'Journal'
+            : page === 'Product'
+              ? 'Toys'
+              : page === 'Actor'
+                ? 'Cast'
+                : 'Series'
+      return [{ page: root }, { page, id: path.slice(prefix.length) }]
+    }
+  }
+  return [{ page: 'Series' }]
+}
+
 function Shell() {
+  const display = useDisplay()
   const { width, height } = useWindowDimensions(),
     caps = useDeviceCapabilities(),
     folds = foldLayoutsFromRegions(useReservedRegions())
@@ -224,10 +328,17 @@ function Shell() {
   const rail = nav.rail
   const hinge = folds.find((f) => f.separating && f.orientation === 'vertical')
   const seam = folds.find((f) => f.separating && f.orientation === 'horizontal')
-  const wide = !native && width > 720 && !hinge
-  const [path, route] = useState<{ page: Page; id?: string }[]>([
-    { page: 'Series' },
-  ])
+  const wide = !native && width > 880 && !hinge
+  const [path, route] = useState<Screen[]>(browserStack)
+  useEffect(() => {
+    if (native) return
+    const restore = () => {
+      reset()
+      route(browserStack())
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
   const { page, id } = path[path.length - 1]
   const [q, search] = useState(''),
     [drawer, show] = useState(false),
@@ -261,6 +372,11 @@ function Shell() {
     scroll.current?.scrollTo({ y: 0, animated: false })
   }
   function go(page: Page, id?: string) {
+    if (!native && paths[page]) {
+      const href = paths[page] + (id || '')
+      if (window.location.pathname !== href)
+        window.history.pushState({ ameri: true }, '', href)
+    }
     reset()
     route((old) =>
       tabs.some((t) => t === page) ? [{ page }] : [...old, { page, id }],
@@ -268,6 +384,13 @@ function Shell() {
   }
   function back() {
     reset()
+    const previous = path[path.length - 2]
+    if (!native && previous && paths[previous.page])
+      window.history.replaceState(
+        {},
+        '',
+        paths[previous.page] + (previous.id || ''),
+      )
     route((old) => (old.length > 1 ? old.slice(0, -1) : old))
   }
   useEffect(() => {
@@ -629,7 +752,7 @@ function Shell() {
     )
     return (
       <View style={s.card}>
-        <Text style={s.h}>Rate this {t.parent ? 'season' : 'series'}</Text>
+        <Text style={s.h}>Rate this {t.kind}</Text>
         <View style={s.wrap}>
           {[1, 2, 3, 4, 5].map((n) => (
             <Pressable
@@ -672,7 +795,11 @@ function Shell() {
     )
   }
   function detail(t: Topic) {
-    const children = topics.filter((x) => x.parent === t.id)
+    const children = topics.filter((x) =>
+      t.kind === 'franchise'
+        ? x.kind === 'series' && x.franchiseId === t.id
+        : x.seriesId === t.id,
+    )
     return (
       <>
         <View style={[row, { alignItems: 'flex-start' }]}>
@@ -681,23 +808,36 @@ function Shell() {
           </View>
           <View style={{ flex: 1, gap: 8 }}>
             <Text style={s.cap}>
-              {t.year} / {t.parent ? 'SEASON' : 'SERIES'}
+              {t.year} / {t.kind.toUpperCase()}
             </Text>
             <Text style={s.title}>{label(t)}</Text>
             {!!t.description && <Text style={s.text}>{t.description}</Text>}
             {link('Series source', t.source)}
           </View>
         </View>
+        {t.kind === 'series' && (
+          <Button
+            title="Cast and credits"
+            on={() => {
+              showCast(t.id)
+              choose(0)
+              go('Cast')
+            }}
+          />
+        )}
         {(t.parent || t.id !== 'power-rangers') && (
           <Button
             title="Browse encyclopedia by category"
             on={() => go('Guide', t.id)}
           />
         )}
-        {discussion(t)}
+
         {!!children.length && (
           <>
-            <Text style={s.h}>Seasons · {children.length}</Text>
+            <Text style={s.h}>
+              {t.kind === 'franchise' ? 'Series' : 'Seasons'} ·{' '}
+              {children.length}
+            </Text>
             {children.map((a) => (
               <Pressable
                 key={a.id}
@@ -707,7 +847,7 @@ function Shell() {
                 <View style={{ flex: 1 }}>
                   <Text style={s.h}>{label(a)}</Text>
                   <Text style={s.small}>
-                    {a.episodes.length} episodes ·{' '}
+                    {a.episodeCount} episodes ·{' '}
                     {score(ratings.find((r) => r.topic === a.id))}
                   </Text>
                 </View>
@@ -716,6 +856,7 @@ function Shell() {
             ))}
           </>
         )}
+        {discussion(t)}
         {!!t.episodes.length && (
           <>
             <Text style={s.h}>Episodes · {t.episodes.length}</Text>
@@ -725,7 +866,7 @@ function Shell() {
                   E{n} / {date}
                 </Text>
                 {itemButton(
-                  t.parent === 'power-rangers'
+                  t.franchiseId === 'power-rangers'
                     ? path.split('/')[2]
                     : t.parent + '-' + path.split('/')[4],
                   title,
@@ -742,7 +883,7 @@ function Shell() {
   useEffect(() => {
     more(24)
   }, [q, page, month])
-  const size = hinge ? width - hinge.x - hinge.width : width - (rail ? 72 : 0)
+  const size = (hinge ? width - hinge.x - hinge.width : width) - (rail ? 72 : 0)
   const cardWidth = Math.max(
     102,
     (Math.min(size, 1192) - 40) /
@@ -758,6 +899,7 @@ function Shell() {
             return (
               <Pressable
                 key={item.id}
+                nativeID={'art-tile-' + item.id}
                 onPress={() => go(toy ? 'Product' : 'Topic', item.id)}
                 style={({ pressed }) => ({
                   width: cardWidth,
@@ -765,7 +907,33 @@ function Shell() {
                   opacity: pressed ? 0.75 : 1,
                 })}
               >
-                <Photo url={toy ? item.images[0] : item.cover} toy={toy} />
+                {!toy && !item.cover ? (
+                  <View
+                    style={{
+                      width: '100%',
+                      aspectRatio: 0.71,
+                      backgroundColor: '#1c3148',
+                      borderRadius: 12,
+                      justifyContent: 'space-between',
+                      padding: 12,
+                    }}
+                  >
+                    <Zap color={c.accent} fill={c.accent} />
+                    <Text
+                      adjustsFontSizeToFit
+                      numberOfLines={4}
+                      style={{
+                        fontFamily: display,
+                        fontSize: Math.min(26, cardWidth * 0.15),
+                        color: c.ink,
+                      }}
+                    >
+                      {item.name.toUpperCase()}
+                    </Text>
+                  </View>
+                ) : (
+                  <Photo url={toy ? item.images[0] : item.cover} toy={toy} />
+                )}
                 <Text style={[s.text, { fontWeight: '700' }]}>
                   {toy ? item.name : label(item)}
                 </Text>
@@ -779,12 +947,17 @@ function Shell() {
                         .join(' · ')
                     : [
                         item.year,
+                        item.kind === 'series' && item.seasonIds.length
+                          ? item.seasonIds.length +
+                            ' season' +
+                            (item.seasonIds.length === 1 ? '' : 's')
+                          : '',
                         ratings
                           .find((r) => r.topic === item.id)
                           ?.average.toFixed(1),
                       ]
                         .filter(Boolean)
-                        .join('  ★ ')}
+                        .join(' · ')}
                 </Text>
               </Pressable>
             )
@@ -911,8 +1084,11 @@ function Shell() {
     let active = true
     if (page === 'Guide') {
       index([])
-      filterBy(id === 'toys' ? 'toys' : '')
-      api<Entry[]>('v1/guide' + (id && id !== 'toys' ? '?season=' + id : ''))
+      filterBy(id === 'toys' || id === 'comics' ? id : '')
+      api<Entry[]>(
+        'v1/guide' +
+          (id && id !== 'toys' && id !== 'comics' ? '?season=' + id : ''),
+      )
         .then((items) => active && index(items))
         .catch(() => active && warn('Guide unavailable.'))
     }
@@ -940,7 +1116,9 @@ function Shell() {
     return (
       <>
         <Text style={s.title}>
-          {id && id !== 'toys' ? label(byId(id)) : 'Encyclopedia'}
+          {id && id !== 'toys' && id !== 'comics'
+            ? label(byId(id))
+            : 'Encyclopedia'}
         </Text>
         {query('Find an entry')}
         <ScrollView horizontal contentContainerStyle={row}>
@@ -1007,6 +1185,398 @@ function Shell() {
         {e.sources.map((u, i) => (
           <View key={i}>{link(u.split('/')[2], u)}</View>
         ))}
+      </>
+    )
+  }
+  const [castSeries, showCast] = useState('')
+  const [section, sectionTo] = useState('Issues')
+  function bookPage(book: Book) {
+    const contents = book.issueIds.map((id) => issues.find((i) => i.id === id)!)
+    return (
+      <>
+        <View style={{ flexDirection: size > 600 ? 'row' : 'column', gap: 24 }}>
+          <View style={{ maxWidth: 260, width: '65%', alignSelf: 'center' }}>
+            <Photo url={book.cover} />
+          </View>
+          <View style={{ flexShrink: 1, justifyContent: 'center', gap: 12 }}>
+            <Text style={s.cap}>BOOM! STUDIOS / HARDCOVER</Text>
+            <Text style={s.title}>{book.name}</Text>
+            <Text selectable style={s.text}>
+              ISBN {book.isbn}
+            </Text>
+            <Text style={s.small}>
+              {[book.date, book.pages && book.pages + ' pages']
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+            {link('Publisher listing', book.source)}
+            {link('Collection guide', book.contentsSource)}
+          </View>
+        </View>
+        {!!contents.length && (
+          <>
+            <Text style={s.h}>Collected issues · {contents.length}</Text>
+            {contents.map((i) => (
+              <Pressable
+                key={i.id}
+                style={[s.rule, row]}
+                onPress={() => go('Issue', i.id)}
+              >
+                <View style={{ width: 54 }}>
+                  <Photo url={i.covers[0]} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.text}>{i.name}</Text>
+                  <Text style={s.small}>{i.date}</Text>
+                </View>
+                <ChevronRight color={c.muted} />
+              </Pressable>
+            ))}
+          </>
+        )}
+        {!!book.additionalContents.length && (
+          <View style={s.card}>
+            <Text style={s.h}>
+              {contents.length ? 'Also included' : 'Collected works'}
+            </Text>
+            {book.additionalContents.map((v) => (
+              <Text key={v} style={s.text}>
+                {v}
+              </Text>
+            ))}
+          </View>
+        )}
+        <Button
+          title="Browse hardcovers"
+          on={() => {
+            sectionTo('Hardcovers')
+            go('Comics')
+          }}
+        />
+      </>
+    )
+  }
+  function collected(i: Issue) {
+    const volumes = books.filter((b) => b.issueIds.includes(i.id))
+    if (!volumes.length) return null
+    return (
+      <>
+        <Text style={s.h}>Collected in</Text>
+        {volumes.map((b) => (
+          <Pressable
+            key={b.id}
+            onPress={() => go('Book', b.id)}
+            style={[s.card, row]}
+          >
+            <View style={{ width: 62 }}>
+              <Photo url={b.cover} />
+            </View>
+            <Text style={[s.text, { flex: 1 }]}>{b.name}</Text>
+            <ChevronRight color={c.accent} />
+          </Pressable>
+        ))}
+      </>
+    )
+  }
+  function volumes() {
+    const list = books.filter(
+      (b) =>
+        match(b.name + ' ' + b.isbn + ' ' + b.additionalContents.join(' ')) ||
+        b.issueIds.some((k) => match(issues.find((i) => i.id === k)!.name)),
+    )
+    return (
+      <>
+        {query('Book title, ISBN or collected issue')}
+        <Text style={s.cap}>{list.length} DELUXE HARDCOVERS</Text>
+        <View style={[s.wrap, { alignItems: 'flex-start', rowGap: 24 }]}>
+          {list.map((b) => (
+            <Pressable
+              nativeID={'art-tile-' + b.id}
+              key={b.id}
+              onPress={() => go('Book', b.id)}
+              style={{ width: cardWidth, gap: 8 }}
+            >
+              <Photo url={b.cover} />
+              <Text style={[s.text, { fontWeight: '700' }]}>
+                {b.shortTitle}
+              </Text>
+              <Text style={s.small}>
+                {b.issueIds.length
+                  ? b.issueIds.length + ' issues'
+                  : 'Collected works'}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </>
+    )
+  }
+  const [scope, scopeTo] = useState('Power Rangers'),
+    [run, runTo] = useState(''),
+    [selected, select] = useState(0)
+  useEffect(() => {
+    more(24)
+    select(0)
+  }, [run, scope, id])
+  function shelf() {
+    const pr = series.filter((x) => x.franchiseId)
+    const others = series
+      .filter((x) => !x.franchiseId)
+      .sort((a, b) => a.name.localeCompare(b.name))
+    return (
+      <>
+        {!q && <Spotlight width={Math.min(1192, size) - 36} open={go} />}
+        <Text style={s.title}>Series library</Text>
+        {query('Search shows and seasons')}
+        {q ? (
+          grid(topics.filter((x) => match(label(x)) || match(x.era || '')))
+        ) : (
+          <>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 24 }}
+            >
+              {['Power Rangers', 'Other tokusatsu', 'A–Z'].map((k) => (
+                <Pressable
+                  key={k}
+                  onPress={() => scopeTo(k)}
+                  style={{
+                    borderBottomWidth: 3,
+                    borderColor: scope === k ? c.accent : 'transparent',
+                    paddingVertical: 13,
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontWeight: '700',
+                      color: scope === k ? c.ink : c.muted,
+                      fontSize: 16,
+                    }}
+                  >
+                    {k}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+            {scope === 'Power Rangers' ? (
+              <>
+                {['Saban', 'Disney', 'Neo-Saban', 'Hasbro'].map((era) => {
+                  const titles = pr.filter((x) => x.era === era)
+                  return (
+                    <View key={era} style={{ gap: 16, marginBottom: 14 }}>
+                      <View
+                        style={[
+                          s.spread,
+                          {
+                            borderTopWidth: 1,
+                            borderColor: c.line,
+                            paddingTop: 18,
+                          },
+                        ]}
+                      >
+                        <Text style={[s.h, { fontSize: 22 }]}>{era} era</Text>
+                        <Text style={s.cap}>
+                          {String(titles[0].year).slice(0, 4)}–
+                          {String(titles[titles.length - 1].year).slice(-4)}
+                        </Text>
+                      </View>
+                      {grid(titles)}
+                    </View>
+                  )
+                })}
+              </>
+            ) : (
+              grid(
+                scope === 'A–Z'
+                  ? [...series].sort((a, b) => a.name.localeCompare(b.name))
+                  : others,
+              )
+            )}
+          </>
+        )}
+        <Button title="Browse the encyclopedia" on={() => go('Guide')} />
+        {link('Episode data & posters · TVmaze', 'https://www.tvmaze.com/')}
+      </>
+    )
+  }
+  function comicsPage() {
+    const runs = [
+      ...new Map(issues.map((i) => [i.runId, i.run])).entries(),
+    ].sort((a, b) => a[1].localeCompare(b[1]))
+    const found = issues.filter(
+      (i) =>
+        (!run || i.runId === run) &&
+        match(
+          [i.name, i.run, i.publisher, ...i.writers, ...i.artists].join(' '),
+        ),
+    )
+    if (run) found.sort((a, b) => a.date.localeCompare(b.date))
+    return (
+      <>
+        <Text style={s.title}>Comic books</Text>
+        <View style={row}>
+          {['Issues', 'Hardcovers'].map((k) => (
+            <Button
+              key={k}
+              primary={k === section}
+              title={k}
+              on={() => {
+                sectionTo(k)
+                search('')
+              }}
+            />
+          ))}
+        </View>
+        {section === 'Hardcovers' ? (
+          volumes()
+        ) : (
+          <>
+            {query('Title, issue, publisher or creator')}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator
+              contentContainerStyle={{ ...row, paddingBottom: 8 }}
+            >
+              <Button primary={!run} title="All runs" on={() => runTo('')} />
+              {runs.map(([k, title]) => (
+                <Button
+                  key={k}
+                  title={title}
+                  primary={run === k}
+                  on={() => runTo(k)}
+                />
+              ))}
+            </ScrollView>
+            <View style={s.spread}>
+              <Text style={s.cap}>{found.length} ISSUES</Text>
+              <Text style={s.small}>
+                {run ? 'Reading order' : 'Newest first'}
+              </Text>
+            </View>
+            <View style={[s.wrap, { alignItems: 'flex-start', rowGap: 24 }]}>
+              {found.slice(0, limit).map((i) => (
+                <Pressable
+                  key={i.id}
+                  onPress={() => go('Issue', i.id)}
+                  style={{ width: cardWidth, gap: 7 }}
+                >
+                  <Photo key={i.id} url={i.covers[0]} />
+                  <Text style={[s.text, { fontWeight: '700' }]}>{i.name}</Text>
+                  <Text style={s.small}>
+                    {i.date}
+                    {i.covers.length > 1
+                      ? ' · ' + i.covers.length + ' images'
+                      : ''}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            {found.length > limit && (
+              <Button title="More issues" on={() => more(limit + 24)} />
+            )}
+            <Button
+              title="Collections and story guides"
+              on={() => go('Guide', 'comics')}
+            />
+            {link(
+              'Issue data and cover images · Comic Book Roundup',
+              'https://comicbookroundup.com/',
+            )}
+          </>
+        )}
+      </>
+    )
+  }
+  function issuePage(i: Issue) {
+    const cover = i.covers[selected] || i.covers[0]
+    const siblings = issues
+        .filter((x) => x.runId === i.runId)
+        .sort((a, b) => a.date.localeCompare(b.date)),
+      idx = siblings.indexOf(i)
+    return (
+      <>
+        <View style={{ gap: 24, flexDirection: size > 720 ? 'row' : 'column' }}>
+          <View
+            style={{
+              width: size > 720 ? '42%' : '100%',
+              maxWidth: 410,
+              alignSelf: 'center',
+            }}
+          >
+            <Pressable onPress={() => cover && Linking.openURL(cover)}>
+              <Photo key={cover} url={cover} />
+            </Pressable>
+            {i.covers.length > 1 && (
+              <ScrollView
+                horizontal
+                contentContainerStyle={{ ...row, paddingVertical: 12 }}
+              >
+                {i.covers.map((u, j) => (
+                  <Pressable
+                    key={u}
+                    accessibilityLabel={'Cover ' + (j + 1)}
+                    onPress={() => select(j)}
+                    style={{
+                      width: 68,
+                      borderWidth: 2,
+                      borderColor: selected === j ? c.accent : 'transparent',
+                    }}
+                  >
+                    <Photo url={u} />
+                  </Pressable>
+                ))}
+              </ScrollView>
+            )}
+          </View>
+          <View style={{ flexGrow: 1, flexShrink: 1, gap: 14 }}>
+            <Text style={s.cap}>{i.publisher.toUpperCase()}</Text>
+            <Text style={s.title}>{i.name}</Text>
+            <Text style={s.text}>{i.run}</Text>
+            {Object.entries({
+              'On sale': i.date,
+              'Cover price': i.price,
+              'Written by': i.writers.join(', '),
+              'Art by': i.artists.join(', '),
+            })
+              .filter(([, v]) => !!v)
+              .map(([k, v]) => (
+                <View key={k} style={s.rule}>
+                  <Text style={s.small}>{k}</Text>
+                  <Text style={s.h}>{v}</Text>
+                </View>
+              ))}
+            <Button
+              title="Browse this run"
+              on={() => {
+                sectionTo('Issues')
+                runTo(i.runId)
+                go('Comics')
+              }}
+            />
+            {link('Issue record · Comic Book Roundup', i.source)}
+            {i.publisherSources.map((u, n) => (
+              <View key={u}>
+                {link('BOOM! Studios · Cover gallery ' + (n + 1), u)}
+              </View>
+            ))}
+          </View>
+        </View>
+        {collected(i)}
+        <View style={s.wrap}>
+          {idx > 0 && (
+            <Button
+              title="Previous issue"
+              on={() => go('Issue', siblings[idx - 1].id)}
+            />
+          )}
+          {idx < siblings.length - 1 && (
+            <Button
+              title="Next issue"
+              on={() => go('Issue', siblings[idx + 1].id)}
+            />
+          )}
+        </View>
       </>
     )
   }
@@ -1078,6 +1648,11 @@ function Shell() {
           ...actors
             .filter(
               (a) =>
+                (!castSeries ||
+                  a.seasons.some((k) => byId(k).seriesId === castSeries) ||
+                  roles.some(
+                    (r) => r.person === a.name && r.series === castSeries,
+                  )) &&
                 match([a.name, ...a.credits].join(' ')) &&
                 (!month || Number(a.birthday?.slice(-5, -3)) === month),
             )
@@ -1089,13 +1664,34 @@ function Shell() {
                 : 0,
             ),
           ...roles.filter(
-            (r) => !month && !known.has(r.person) && match(credit(r)),
+            (r) =>
+              !month &&
+              (!castSeries || r.series === castSeries) &&
+              !known.has(r.person) &&
+              match(credit(r)),
           ),
         ]
         return (
           <>
             <Text style={s.title}>Cast directory</Text>
             {query('Search actor or character')}
+            <ScrollView horizontal contentContainerStyle={row}>
+              <Button
+                title="All series"
+                primary={!castSeries}
+                on={() => showCast('')}
+              />
+              {[...series]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((x) => (
+                  <Button
+                    key={x.id}
+                    title={x.name}
+                    primary={castSeries === x.id}
+                    on={() => showCast(x.id)}
+                  />
+                ))}
+            </ScrollView>
             <Text style={s.cap}>BIRTHDAYS</Text>
             <ScrollView horizontal contentContainerStyle={row}>
               {[
@@ -1171,19 +1767,47 @@ function Shell() {
             )}
           </>
         )
-      default:
+      case 'Comics':
+        return comicsPage()
+      case 'Book':
+        return bookPage(books.find((b) => b.id === id)!)
+      case 'Issue':
+        return issuePage(issues.find((i) => i.id === id)!)
+      case 'Journal':
+      case 'Story':
         return (
-          <>
-            <Text style={s.cap}>
-              AMERICAN TOKUSATSU / {series.length} SERIES
-            </Text>
-            <Text style={s.title}>Explore the archive</Text>
-            {query('Search series and seasons')}
-            <Button title="Browse the encyclopedia" on={() => go('Guide')} />
-            {grid((q ? topics : series).filter((t) => match(label(t))))}
-            {link('Episode data & posters · TVmaze', 'https://www.tvmaze.com/')}
-          </>
+          <Journal
+            key={id || page}
+            slug={id}
+            read={(slug) => go('Story', slug)}
+            visit={(kind, k) => {
+              const destination: Page =
+                kind === 'comic'
+                  ? 'Issue'
+                  : kind === 'actor'
+                    ? 'Actor'
+                    : kind === 'toy'
+                      ? 'Product'
+                      : kind === 'entry'
+                        ? 'Entry'
+                        : 'Topic'
+              const valid =
+                destination === 'Issue'
+                  ? issues.some((x) => x.id === k)
+                  : destination === 'Actor'
+                    ? actors.some((x) => x.id === k)
+                    : destination === 'Product'
+                      ? toys.some((x) => x.id === k)
+                      : destination === 'Topic'
+                        ? !!byId(k)
+                        : true
+              if (valid) go(destination, k)
+              else warn('This record is unavailable.')
+            }}
+          />
         )
+      default:
+        return shelf()
     }
   }
   const logo = (
@@ -1243,11 +1867,17 @@ function Shell() {
       contentContainerStyle={{ padding: 18, gap: 12 }}
     >
       <Text style={s.cap}>SERIES INDEX</Text>
-      {series.map((t) => (
-        <Pressable key={t.id} onPress={() => go('Topic', t.id)} style={s.rule}>
-          <Text style={s.text}>{t.name}</Text>
-        </Pressable>
-      ))}
+      {[...series]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((t) => (
+          <Pressable
+            key={t.id}
+            onPress={() => go('Topic', t.id)}
+            style={s.rule}
+          >
+            <Text style={s.text}>{t.name}</Text>
+          </Pressable>
+        ))}
     </ScrollView>
   )
   const split = hinge && hinge.x > 250 && size > 285
@@ -1271,7 +1901,7 @@ function Shell() {
         {wide && <View style={row}>{navigation(false)}</View>}
         {!rail && (
           <View style={row}>
-            {!native && !wide && menu}
+            {!wide && menu}
             {avatar}
           </View>
         )}
@@ -1289,6 +1919,7 @@ function Shell() {
       )}
       {busy && <Text style={s.cap}>Saving…</Text>}
       <ScrollView
+        nativeID="archive-scroll"
         ref={scroll}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
@@ -1320,7 +1951,6 @@ function Shell() {
           ]}
         >
           {navigation(true)}
-          {native && menu}
         </View>
       )}
     </KeyboardAvoidingView>

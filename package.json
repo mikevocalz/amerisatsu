@@ -8,11 +8,12 @@
   ],
   "devDependencies": {
     "turbo": "2.11.14",
-    "prettier": "3.10.2"
+    "prettier": "3.10.2",
+    "sharp": "0.35.6"
   },
   "scripts": {
     "dev": "turbo dev",
-    "dev:web": "turbo dev --filter=@amerisatsu/web --filter=@amerisatsu/api",
+    "dev:web": "turbo dev --filter=@amerisatsu/web --filter=@amerisatsu/api --filter=@amerisatsu/cms",
     "start": "bun run --cwd apps/mobile start",
     "ios": "bun run --cwd apps/mobile ios",
     "android": "bun run --cwd apps/mobile android",
@@ -21,6 +22,10 @@
     "build": "turbo build",
     "test": "bun test",
     "check": "turbo check",
-    "export:web": "bun run --cwd apps/mobile export:web"
+    "export:web": "bun run --cwd apps/mobile export:web",
+    "cms": "bun run --cwd apps/cms dev",
+    "cms:seed": "bun run --cwd apps/cms seed",
+    "cms:test": "bun run --cwd apps/cms verify",
+    "cms:importmap": "bun run --cwd apps/cms importmap"
   }
 }
