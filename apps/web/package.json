@@ -1,0 +1,19 @@
+{
+  "name": "@amerisatsu/web",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native-web": "0.21.4",
+    "@types/react-dom": "19.3.0",
+    "@types/node": "26.6.12",
+    "@amerisatsu/app": "workspace:*"
+  },
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start"
+  }
+}

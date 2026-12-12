@@ -1,0 +1,9 @@
+{
+  "name": "@amerisatsu/spatial",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "19.3.1",
+    "@reactvision/react-viro": "3.4.0"
+  }
+}
